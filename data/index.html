@@ -4,12 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Robot</title>
+  <!--link rel="icon" href="/icon_off.ico" -->
+  <!--link rel="icon" href="/favicon.ico" -->
+  <link rel="icon" href="%ICON%?v=%LED%" type="image/x-icon">
+
   <style>
     .btn { padding: 8px 14px; border-radius: 10px; background: #dddddd; color: black; text-decoration: none; }
   </style>
 </head>
 <body>
-  <h3>Robot Status</h3>
+  <h3>Robot Status Klima</h3>
   <p>LED: %LED%</p>
   <p>Laufzeit: %UPTIME%</p>
   <p>Temperatur: %TEMP%</p>
@@ -18,5 +22,14 @@
 
   <p><a class="btn" href="/">REFRESH</a></p>
   <p><a href="/toggle">LED umschalten</a></p>
+
+  <img src="/sample.png" alt="Testbild">
+
+  <svg width="300" height="40">
+    <rect x="0" y="10" width="300" height="20" fill="#ddd" />
+    <rect x="0" y="10" width="%BAR%" height="20" fill="green" />
+  </svg>
+
+
 </body>
 </html>
