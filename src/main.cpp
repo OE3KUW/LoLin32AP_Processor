@@ -20,10 +20,14 @@
 #endif
 
 AsyncWebServer server(80);
+AsyncEventSource events("/events"); // Server-Sent-Events-Kanal für Daten vom ESP32 zur Webseite
 
-const int LED_PIN = 5;   // ggf. auf 2 ändern
+const int LED_PIN = 5;   
 bool ledOn = false;
 String lastClient = "-";
+
+float currentTemp = 20.0;
+unsigned long lastTempSend = 0;
 
 
 String processor(const String& var)
@@ -78,30 +82,24 @@ void setup()
         request->redirect("/");
     });
 
-    /* server.on("/favicon.ico", HTTP_GET, [](AsyncWebServerRequest *request)
-    {
-        if (ledOn) request->send(MY_FS, "/icon_on.ico", "image/x-icon");
-        else       request->send(MY_FS, "/icon_off.ico", "image/x-icon");
-
-    });
-    */  
-
-    /*server.on("/favicon.ico", HTTP_GET, [](AsyncWebServerRequest *request)
-    {
-        const char* iconFile = ledOn ? "/icon_on.ico" : "/icon_off.ico";
-
-        AsyncWebServerResponse *response =  request->beginResponse(MY_FS, iconFile, "image/x-icon");
-
-        response->addHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
-        response->addHeader("Pragma", "no-cache");
-        request->send(response);
-    });*/
-
-
+    server.addHandler(&events);
     server.serveStatic("/", MY_FS, "/");   // alle Dateinen verfügbar machen!!!
     server.begin();
 }
 
 void loop()
 {
+    if (millis() - lastTempSend >= 1000)  // Alternative: Timer-Interrupt
+    {
+        lastTempSend = millis();
+
+        currentTemp += 0.2; if (currentTemp > 50) currentTemp = 20.0;
+
+        char msg[20];
+        sprintf(msg, "%u", (unsigned int)(currentTemp * 5));
+        printf("%s\n", msg); 
+        
+        events.send(msg, "temperature", millis()); // vorher: millis() / 1000 -> Übertragung steht ab 23! - 
+        // statt millis vielleicht Zähler verwenden....oder den Parameter ganz weglassen
+    }
 }
